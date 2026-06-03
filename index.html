@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misión ETS - Producto Final</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#ff0080,#7928ca,#00e5ff,#ff0080);
+background-size:400% 400%;
+animation:fondo 10s ease infinite;
+overflow:hidden;
+color:white;
+}
+
+@keyframes fondo{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.card{
+width:90%;
+max-width:900px;
+background:rgba(255,255,255,.1);
+backdrop-filter:blur(20px);
+padding:30px;
+border-radius:25px;
+box-shadow:0 0 40px rgba(0,0,0,.5);
+text-align:center;
+}
+
+h1{
+font-size:3rem;
+text-shadow:0 0 20px #fff;
+margin-bottom:15px;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+margin:20px 0;
+font-size:18px;
+font-weight:bold;
+}
+
+.barra{
+height:25px;
+background:white;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+.progreso{
+height:100%;
+width:0%;
+background:lime;
+transition:.5s;
+}
+
+.pregunta{
+font-size:28px;
+margin:25px 0;
+}
+
+.opcion{
+padding:15px;
+margin:12px;
+border-radius:15px;
+background:rgba(255,255,255,.15);
+cursor:pointer;
+transition:.3s;
+font-size:18px;
+}
+
+.opcion:hover{
+transform:scale(1.05);
+background:#00e5ff;
+color:black;
+}
+
+button{
+padding:15px 35px;
+border:none;
+border-radius:50px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+background:#00e5ff;
+margin-top:15px;
+}
+
+#game{
+display:none;
+}
+
+#final{
+display:none;
+}
+
+.estrellas{
+position:absolute;
+width:100%;
+height:100%;
+overflow:hidden;
+z-index:-1;
+}
+
+.estrellas span{
+position:absolute;
+display:block;
+width:4px;
+height:4px;
+background:white;
+border-radius:50%;
+animation:caer linear infinite;
+}
+
+@keyframes caer{
+0%{
+transform:translateY(-10px);
+opacity:1;
+}
+100%{
+transform:translateY(100vh);
+opacity:0;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="estrellas" id="estrellas"></div>
+
+<div class="card">
+
+<div id="inicio">
+<h1>🩺 MISIÓN ETS</h1>
+<p>Aprende sobre la prevención y transmisión de las ETS mientras ganas puntos.</p>
+<button onclick="iniciar()">COMENZAR</button>
+</div>
+
+<div id="game">
+
+<div class="top">
+<div>🏆 Puntos: <span id="puntos">0</span></div>
+<div>⭐ Nivel: <span id="nivel">1</span></div>
+<div>⏳ Tiempo: <span id="tiempo">60</span></div>
+</div>
+
+<div class="barra">
+<div class="progreso" id="barra"></div>
+</div>
+
+<div class="pregunta" id="pregunta"></div>
+
+<div id="opciones"></div>
+
+</div>
+
+<div id="final">
+<h1>🎉 MISIÓN COMPLETADA</h1>
+<h2 id="resultado"></h2>
+<br>
+<button onclick="location.reload()">JUGAR OTRA VEZ</button>
+</div>
+
+</div>
+
+<script>
+
+for(let i=0;i<100;i++){
+let estrella=document.createElement("span");
+estrella.style.left=Math.random()*100+"%";
+estrella.style.animationDuration=(Math.random()*5+3)+"s";
+document.getElementById("estrellas").appendChild(estrella);
+}
+
+const preguntas=[
+
+{
+p:"¿Cuál es una vía común de transmisión de las ETS?",
+o:[
+"Compartir alimentos",
+"Relaciones sexuales sin protección",
+"Abrazar",
+"Dar la mano"
+],
+c:1
+},
+
+{
+p:"¿Qué ayuda a prevenir muchas ETS?",
+o:[
+"Tomar café",
+"Usar preservativo correctamente",
+"Ver televisión",
+"Hacer deporte"
+],
+c:1
+},
+
+{
+p:"¿El VIH puede transmitirse mediante sangre infectada?",
+o:["Sí","No","Nunca","Solo en adultos"],
+c:0
+},
+
+{
+p:"¿Las ETS siempre presentan síntomas?",
+o:["Sí","No","Siempre","Solo en mujeres"],
+c:1
+},
+
+{
+p:"¿Es importante realizarse pruebas médicas?",
+o:["Sí","No","Solo una vez","Nunca"],
+c:0
+},
+
+{
+p:"¿Qué reduce el riesgo de ETS?",
+o:[
+"Información y prevención",
+"Dormir más",
+"Escuchar música",
+"Tomar gaseosa"
+],
+c:0
+}
+
+];
+
+let actual=0;
+let puntos=0;
+let tiempo=60;
+
+function iniciar(){
+
+document.getElementById("inicio").style.display="none";
+document.getElementById("game").style.display="block";
+
+mostrar();
+
+setInterval(()=>{
+
+tiempo--;
+
+document.getElementById("tiempo").innerText=tiempo;
+
+if(tiempo<=0){
+terminar();
+}
+
+},1000);
+
+}
+
+function mostrar(){
+
+if(actual>=preguntas.length){
+terminar();
+return;
+}
+
+document.getElementById("pregunta").innerText=
+preguntas[actual].p;
+
+let html="";
+
+preguntas[actual].o.forEach((texto,i)=>{
+
+html+=`
+<div class="opcion" onclick="responder(${i})">
+${texto}
+</div>
+`;
+
+});
+
+document.getElementById("opciones").innerHTML=html;
+
+}
+
+function responder(i){
+
+if(i===preguntas[actual].c){
+
+puntos+=20;
+
+document.getElementById("puntos").innerText=puntos;
+
+document.getElementById("barra").style.width=
+(puntos/120*100)+"%";
+
+}
+
+actual++;
+
+document.getElementById("nivel").innerText=
+actual+1;
+
+mostrar();
+
+}
+
+function terminar(){
+
+document.getElementById("game").style.display="none";
+document.getElementById("final").style.display="block";
+
+let mensaje="";
+
+if(puntos>=100){
+mensaje="🏅 Excelente. Obtuviste "+puntos+" puntos.";
+}
+else if(puntos>=60){
+mensaje="👍 Buen trabajo. Obtuviste "+puntos+" puntos.";
+}
+else{
+mensaje="📚 Sigue aprendiendo. Obtuviste "+puntos+" puntos.";
+}
+
+document.getElementById("resultado").innerText=mensaje;
+
+}
+
+</script>
+
+</body>
+</html>
